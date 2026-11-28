@@ -1,0 +1,42 @@
+﻿@* Comment *@
+
+@{
+    <!-- C# code is written here, within this block -->
+    string PageTitle = "Plans";
+    int Age = 20;
+    List<int> Numbers = [1, 2, 3, 4, 5];
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+
+</head>
+<body>
+    <h1> @PageTitle </h1>   <!-- html + C# Code -->
+
+    <p> Hello From Razor View </p>
+
+    @if (Age >= 18)
+    {
+        <h2> Adult </h2>
+    }
+    else
+    {
+        <h2> Minor </h2>
+    }
+
+    <ul>
+    @foreach (int Number in Numbers)
+    {
+        <li> @Number </li>
+    }
+    </ul>
+
+    <a href="/Home/index"> Home Page </a>   <!-- Links -->
+
+    @*Tag Helpers [ASP]*@
+    <a asp-controller="Home" asp-action="index"> Home Page </a>
+
+    </body>
+</html>
