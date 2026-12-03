@@ -2,6 +2,7 @@
 using GymManagementSystem.Entities;
 using GymManagementSystem.Repositories.Classes;
 using GymManagementSystem.Repositories.Interfaces;
+using GymManagementSystem.Services.Interfaces;
 using GymManagementSystem.ViewModels.Plan;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -11,100 +12,77 @@ namespace GymManagementSystem.Controllers
 {
     public class PlanController : Controller
     {
-        private readonly IPlanRepository planRepo;
-        private readonly IMembershipRepository membershipRepo;
+        private readonly IPlanService planService;
 
-        public PlanController(IPlanRepository planRepo, IMembershipRepository membershipRepo)
+        public PlanController(IPlanService planService)
         {
-            this.planRepo = planRepo;
-            this.membershipRepo = membershipRepo;
+            this.planService = planService;
         }
 
-        public async Task<IActionResult> Index()
+        #region Get All Plans
+        public async Task<IActionResult> Index(CancellationToken ct = default)
         {
-            var Plans = await planRepo.GetAllAsync();
-            var PlanVM = Plans.Select(P => new PlanViewModel()
-            {
-                Id = P.Id,
-                Name = P.Name,
-                Price = P.Price,
-                Description = P.Description,
-                DurationDays = P.DurationDays,
-                IsActive = P.IsActive
-            });
-            return View(PlanVM); // View(Model)
+            // ViewData[Key] = Value;   => ViewData is a dictionary
+            //ViewData["Data"] = "Hello From ViewData";
+
+            // ViewBag.Key = Value;    => ViewBag is a dynamic
+            //ViewBag.Data = "Hello From ViewBag";
+
+            // TempData[Key] = Value;    => TempData is a dictionary
+            //TempData["Data"] = "Hello From TempData";
+
+            var planVM = await planService.GetAllPlansAsync(ct);
+            return View(planVM); // View(Model)
         }
 
-        #region Edit Actions
+        #endregion
+
+        #region Edit Plans
         [HttpGet]
         public async Task<IActionResult> Edit(int id, CancellationToken ct = default)
         {
-            var plan = await planRepo.GetByIdAsync(id, ct);
-            if (plan is null || !plan.IsActive)
+            var planVM = await planService.GetPlanToUpdateAsync(id, ct);
+            if (planVM is null)
             {
-                // Error Message
+                TempData["ErrorMessage"] = "Plan not found or inactive";
                 return RedirectToAction(nameof(Index));
             }
-            // You cannot update plan aleady has membership active
-            // Has Membership or Not
-            var HasMembership = await membershipRepo.AnyAsync(M => M.PlanId == id && M.EndDate > DateTime.Now, ct);
-            if (HasMembership)
-            {
-                // Error Message
-                return RedirectToAction(nameof(Index));
-            }
-
-            // Plan => EditPlanViewModel
-            EditPlanViewModel PlanVM = new EditPlanViewModel()
-            {
-                Name = plan.Name,
-                Price = plan.Price,
-                DurationDays = plan.DurationDays,
-                Description = plan.Description
-            };
-
-            return View(PlanVM);
+            return View(planVM);
         }
 
         [HttpPost]
         public async Task<IActionResult> Edit(int id, EditPlanViewModel plan, CancellationToken ct = default)
         {
-            var planDb = await planRepo.GetByIdAsync(id, ct);
-            if (planDb is null || !planDb.IsActive)
+            if (!ModelState.IsValid) return View(plan);
+            var result = await planService.UpdatePlanAsync(id, plan, ct);
+            if (result)
             {
-                // Error Message
+                TempData["SuccessMessage"] = "Plan updated successfully";
                 return RedirectToAction(nameof(Index));
             }
-
-            var HasMembership = await membershipRepo.AnyAsync(M => M.PlanId == id && M.EndDate > DateTime.Now, ct);
-            if (HasMembership)
+            else
             {
-                // Error Message
-                return RedirectToAction(nameof(Index));
+                // Model State Error => Display Error Message
+                ModelState.AddModelError(string.Empty, "Failed to update plan. Please try again.");
+                return View(plan);
             }
-
-            // Ready to update plan
-            // Manual Mapping
-            // Update Local [Application]
-            planDb.Price = plan.Price;
-            planDb.DurationDays = plan.DurationDays;
-            planDb.Description = plan.Description;
-            planDb.UpdatedAt = DateTime.Now;
-
-            // Update Database => SaveChanges() => DbContext
-            var result = await planRepo.UpdateAsync(ct);
-            if (result > 0)
-            {
-                // Success Message
-                return RedirectToAction(nameof(Index));
-            }
-
-            // Model State Error => Display Error Message
-            ModelState.AddModelError(string.Empty, "Failed to update plan. Please try again.");
-            return View(plan);
-
         }
 
         #endregion
+
+        #region Active & Deactive Plan
+        public async Task<IActionResult> ToggleStatus(int id, CancellationToken ct = default)
+        {
+            var result = await planService.ToggleStatusActivationAsync(id, ct);
+            if (result)
+                TempData["SuccessMessage"] = "Plan status updated successfully";
+            else
+                TempData["ErrorMessage"] = "Failed to update plan status. Please try again.";
+
+            return RedirectToAction(nameof(Index));
+        }
+        #endregion
+
+
     }
 }
