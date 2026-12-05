@@ -28,12 +28,14 @@ namespace GymManagementSystem
             builder.Services.AddScoped<IPlanRepository, PlanRepository>();
             builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+            builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
 
             // Services to DI
             builder.Services.AddScoped<IPlanService, PlanService>();
             builder.Services.AddScoped<IMemberService, MemberService>();
-            
-            
+            builder.Services.AddScoped<ITrainerService, TrainerService>();
+
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.

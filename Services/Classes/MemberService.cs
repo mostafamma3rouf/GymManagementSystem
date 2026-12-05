@@ -29,7 +29,6 @@ namespace GymManagementSystem.Services.Classes
             });
             return memberVM;
         }
-
         public async Task<MemberDetailsViewModel> GetMemberDetailsAsync(int id, CancellationToken ct = default)
         {
             var member = await memberRepo.GetByIdAsync(id, ct);
@@ -50,5 +49,6 @@ namespace GymManagementSystem.Services.Classes
             };
             return memberDVM;
         }
+
     }
 }

@@ -26,5 +26,6 @@ namespace GymManagementSystem.Repositories.Classes
         {
             return await dbContext.Members.FindAsync(id, ct);
         }
+
     }
 }
