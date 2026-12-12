@@ -22,17 +22,8 @@ namespace GymManagementSystem.Controllers
         #region Get All Plans
         public async Task<IActionResult> Index(CancellationToken ct = default)
         {
-            // ViewData[Key] = Value;   => ViewData is a dictionary
-            //ViewData["Data"] = "Hello From ViewData";
-
-            // ViewBag.Key = Value;    => ViewBag is a dynamic
-            //ViewBag.Data = "Hello From ViewBag";
-
-            // TempData[Key] = Value;    => TempData is a dictionary
-            //TempData["Data"] = "Hello From TempData";
-
             var planVM = await planService.GetAllPlansAsync(ct);
-            return View(planVM); // View(Model)
+            return View(planVM);
         }
 
         #endregion
@@ -47,6 +38,7 @@ namespace GymManagementSystem.Controllers
                 TempData["ErrorMessage"] = "Plan not found or inactive";
                 return RedirectToAction(nameof(Index));
             }
+
             return View(planVM);
         }
 
@@ -54,6 +46,7 @@ namespace GymManagementSystem.Controllers
         public async Task<IActionResult> Edit(int id, EditPlanViewModel plan, CancellationToken ct = default)
         {
             if (!ModelState.IsValid) return View(plan);
+
             var result = await planService.UpdatePlanAsync(id, plan, ct);
             if (result)
             {
@@ -62,7 +55,6 @@ namespace GymManagementSystem.Controllers
             }
             else
             {
-                // Model State Error => Display Error Message
                 ModelState.AddModelError(string.Empty, "Failed to update plan. Please try again.");
                 return View(plan);
             }
@@ -74,15 +66,12 @@ namespace GymManagementSystem.Controllers
         public async Task<IActionResult> ToggleStatus(int id, CancellationToken ct = default)
         {
             var result = await planService.ToggleStatusActivationAsync(id, ct);
-            if (result)
-                TempData["SuccessMessage"] = "Plan status updated successfully";
-            else
-                TempData["ErrorMessage"] = "Failed to update plan status. Please try again.";
+            if (result) TempData["SuccessMessage"] = "Plan status updated successfully";
+            else TempData["ErrorMessage"] = "Failed to update plan status. Please try again.";
 
             return RedirectToAction(nameof(Index));
         }
         #endregion
-
 
     }
 }

@@ -30,7 +30,9 @@ namespace GymManagementSystem.ViewModels.Trainer
         [StringLength(100, MinimumLength = 2, ErrorMessage = "City must be between 2 and 100 characters")]
         [RegularExpression(@"^[a-zA-Z\s]+$", ErrorMessage = "City can only contain letters and spaces")]
         public string City { get; set; } = default;
-
+        public Gender Gender { get; set; }
+        public DateOnly DateOfBirth { get; set; }
+        public DateTime HireDate { get; set; }
         public Specialities Speciality { get; set; }
     }
 }

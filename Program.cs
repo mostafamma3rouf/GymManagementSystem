@@ -10,7 +10,7 @@ namespace GymManagementSystem
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -30,11 +30,13 @@ namespace GymManagementSystem
             builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
             builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
+            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 
             // Services to DI
             builder.Services.AddScoped<IPlanService, PlanService>();
             builder.Services.AddScoped<IMemberService, MemberService>();
             builder.Services.AddScoped<ITrainerService, TrainerService>();
+            builder.Services.AddScoped<IMembershipService, MembershipService>();
 
             // AutoMapper
             builder.Services.AddAutoMapper(O =>
@@ -43,6 +45,8 @@ namespace GymManagementSystem
             });
 
             var app = builder.Build();
+
+            await app.MigrataAndSeed();
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())

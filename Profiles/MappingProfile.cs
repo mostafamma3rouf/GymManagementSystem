@@ -2,6 +2,7 @@
 using GymManagementSystem.Entities;
 using GymManagementSystem.Entities.Enums;
 using GymManagementSystem.ViewModels.Member;
+using GymManagementSystem.ViewModels.Membership;
 using GymManagementSystem.ViewModels.Trainer;
 
 namespace GymManagementSystem.Profiles
@@ -12,13 +13,13 @@ namespace GymManagementSystem.Profiles
         {
             MemberMapping();
             TrainerMapper();
+            MembershipMapper();
         }
 
         private void MemberMapping()
         {
-            // <Source, Destination>()  .Configuration
             CreateMap<Member, MemberViewModel>()
-                .ForMember(D => D.Gender, Opt => Opt.MapFrom(S => S.Gender.ToString()));   // => (Destination, Options, Source)
+                .ForMember(D => D.Gender, Opt => Opt.MapFrom(S => S.Gender.ToString()));
 
             CreateMap<CreateMemberViewModel, Member>()
                 .ForMember(D => D.Address, Opt => Opt.MapFrom(Src => new Address
@@ -43,9 +44,22 @@ namespace GymManagementSystem.Profiles
                     D.UpdatedAt = DateTime.Now;
                 });
         }
-
         private void TrainerMapper()
         {
+            CreateMap<Trainer, TrainerViewModel>()
+                .ForMember(D => D.Address, Opt => Opt.MapFrom(Src => $"{Src.Address.BuildingNumber} - {Src.Address.Country} - {Src.Address.Street}"))
+                .ForMember(D => D.Specialties, Opt => Opt.MapFrom(Src => Src.Speciality.ToString()))
+                .ForMember(D => D.DateOfBirth, Opt => Opt.MapFrom(Src => Src.DateOfBirth.ToString()))
+                .ForMember(D => D.Gender, Opt => Opt.MapFrom(Src => Src.Gender.ToString()))
+                .ForMember(D => D.HireDate, Opt => Opt.MapFrom(Src => Src.CreatedAt.ToString()));
+
+            CreateMap<Trainer, TrainerDetailsViewModel>()
+                .ForMember(D => D.Address, Opt => Opt.MapFrom(Src => $"{Src.Address.BuildingNumber} - {Src.Address.Country} - {Src.Address.Street}"))
+                .ForMember(D => D.Specialties, Opt => Opt.MapFrom(Src => Src.Speciality.ToString()))
+                .ForMember(D => D.DateOfBirth, Opt => Opt.MapFrom(Src => Src.DateOfBirth.ToString()))
+                .ForMember(D => D.Gender, Opt => Opt.MapFrom(Src => Src.Gender.ToString()))
+                .ForMember(D => D.HireDate, Opt => Opt.MapFrom(Src => Src.CreatedAt.ToString()));
+
             CreateMap<CreateTrainerViewModel, Trainer>()
                 .ForMember(D => D.Address, Opt => Opt.MapFrom(Src => new Address
                 {
@@ -68,6 +82,15 @@ namespace GymManagementSystem.Profiles
                     D.Address.Street = S.Street;
                     D.UpdatedAt = DateTime.Now;
                 });
+        }
+        private void MembershipMapper()
+        {
+            CreateMap<Membership, MembershipViewModel>()
+                .ForMember(D => D.MemberName, Opt => Opt.MapFrom(Src => Src.Member.Name))
+                .ForMember(D => D.PlanName, Opt => Opt.MapFrom(Src => Src.Plan.Name));
+
+            CreateMap<Member, MemberSelectListViewModel>();
+            CreateMap<Plan, PlanSelectListViewModel>();
         }
     }
 }

@@ -20,7 +20,7 @@ namespace GymManagementSystem.Controllers
         #region Get All Trainer
         public async Task<IActionResult> Index(CancellationToken ct = default)
         {
-            var trainersVM = await trainerService.GetTrainersAsync(ct);
+            var trainersVM = await trainerService.GetAllTrainersAsync(ct);
             return View(trainersVM);
         }
 
@@ -30,8 +30,7 @@ namespace GymManagementSystem.Controllers
         public async Task<IActionResult> Details(int id, CancellationToken ct = default)
         {
             var trainerVM = await trainerService.GetTrainerDetailsAsync(id, ct);
-            if (trainerVM is null)
-                return RedirectToAction(nameof(Index));
+            if (trainerVM is null) return RedirectToAction(nameof(Index));
 
             return View(trainerVM);
         }
@@ -47,14 +46,15 @@ namespace GymManagementSystem.Controllers
         [HttpPost]
         public async Task<IActionResult> Create(CreateTrainerViewModel createTrainerVM, CancellationToken ct = default)
         {
-            if (!ModelState.IsValid)
-                return View(createTrainerVM);
-            var result = await trainerService.AddAsync(createTrainerVM, ct);
+            if (!ModelState.IsValid) return View(createTrainerVM);
+
+            var result = await trainerService.AddTrainerAsync(createTrainerVM, ct);
             if (!result)
             {
                 ModelState.AddModelError(string.Empty, "Faild To Create Trainer");
                 return View(createTrainerVM);
             }
+
             TempData["SuccessMessage"] = "Trainer Created Successfully";
             return RedirectToAction(nameof(Index));
         }
@@ -70,14 +70,15 @@ namespace GymManagementSystem.Controllers
                 TempData["ErrorMessage"] = "Trainer not found";
                 return RedirectToAction(nameof(Index));
             }
+
             return View(trainer);
         }
 
         [HttpPost]
         public async Task<IActionResult> Edit(int id, TrainerToUpdateViewModel updateTrainerVM, CancellationToken ct = default)
         {
-            if (!ModelState.IsValid)
-                return View(updateTrainerVM);
+            if (!ModelState.IsValid) return View(updateTrainerVM);
+
             var result = await trainerService.UpdateTrainerAsync(id, updateTrainerVM, ct);
             if (!result)
             {
@@ -116,6 +117,7 @@ namespace GymManagementSystem.Controllers
             {
                 TempData["ErrorMessage"] = "Cannot Delete This Trainer";
             }
+
             return RedirectToAction(nameof(Index));
         }
         #endregion
