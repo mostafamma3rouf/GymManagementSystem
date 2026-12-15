@@ -6,16 +6,11 @@
 
 <div class="card-r" style="margin-bottom:18px">
     <div class="profile-head">
-        <img class="avatar avatar-lg" src="~/images/default-avatar.png" />
+        <img class="avatar avatar-lg" src="@Url.Action("Picture", new { id = Model.id })" />
         <div>
             <h2>@Model.Name</h2>
             @if (Model.MembershipStatus is not null)
             {
-                // Add Class
-                // badge-ok if MembershipStatus is Active
-                // badge-info if MembershipStatus is Upcoming
-                // badge-warn if MembershipStatus is Ongoing
-                // otherwise badge-mute
                 var css = Model.MembershipStatus switch
                 {
                     "Active" => "badge-ok",

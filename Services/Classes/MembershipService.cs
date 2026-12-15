@@ -23,6 +23,22 @@ namespace GymManagementSystem.Services.Classes
             this.planRepo = planRepo;
         }
 
+        public async Task<bool> CancelMembershipAsync(int membershipId, CancellationToken ct = default)
+        {
+            var membership = await membershipRepo.GetFirstOrDefault(M => M.Id == membershipId, ct);
+            if (membership is null) return false;
+
+            if(membership.StartDate > DateTime.Now)
+            {
+                return await membershipRepo.DeleteAsync(membership, ct) > 0;
+            }
+            else
+            {
+                membership.EndDate = DateTime.Now;
+                membership.UpdatedAt = DateTime.Now;
+                return await membershipRepo.UpdateAsync(ct) > 0;
+            }
+        }
         public async Task<bool> CreateMembershipAsync(CreateMembershipViewModel createMembershipVM, CancellationToken ct = default)
         {
             if (!await memberRepo.AnyAsync(M => M.Id == createMembershipVM.MemberId)) return false;

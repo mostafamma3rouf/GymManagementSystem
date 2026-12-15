@@ -3,6 +3,7 @@ using GymManagementSystem.Contexts;
 using GymManagementSystem.Entities;
 using GymManagementSystem.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace GymManagementSystem.Repositories.Classes
 {
@@ -14,14 +15,21 @@ namespace GymManagementSystem.Repositories.Classes
         {
             this.dbContext = dbContext;
         }
+
         public async Task<int> AddAsync(TEntity entity, CancellationToken ct = default)
         {
             dbContext.Set<TEntity>().Add(entity);
             return await SaveAsync(ct);
         }
-        public async Task<bool> AnyAsync(System.Linq.Expressions.Expression<Func<TEntity, bool>> expression, CancellationToken ct = default)
+        public async Task<bool> AnyAsync(Expression<Func<TEntity, bool>> expression, CancellationToken ct = default)
         {
             return await dbContext.Set<TEntity>().AnyAsync(expression, ct);
+        }
+        public async Task<int> CountAsync(Expression<Func<TEntity, bool>>? expression, CancellationToken ct = default)
+        {
+            return expression is null ?
+                await dbContext.Set<TEntity>().CountAsync(ct) :
+                await dbContext.Set<TEntity>().CountAsync(expression, ct);
         }
         public async Task<int> DeleteAsync(TEntity entity, CancellationToken ct = default)
         {

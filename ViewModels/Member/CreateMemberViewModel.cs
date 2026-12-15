@@ -5,6 +5,9 @@ namespace GymManagementSystem.ViewModels.Member
 {
     public class CreateMemberViewModel
     {
+        [Required(ErrorMessage = "Profile Picture Is Required")]
+        public IFormFile PhotoFile { get; set; }
+
         [Required(ErrorMessage = "Name is required")]
         [StringLength(50, MinimumLength = 2, ErrorMessage = "Name must be between 2 and 50 characters")]
         [RegularExpression(@"^[a-zA-Z\s]+$", ErrorMessage = "Name can only contain letters and spaces")]
@@ -44,6 +47,5 @@ namespace GymManagementSystem.ViewModels.Member
         [StringLength(100, MinimumLength = 2, ErrorMessage = "City must be between 2 and 100 characters")]
         [RegularExpression(@"^[a-zA-Z\s]+$", ErrorMessage = "City can only contain letters and spaces")]
         public string City { get; set; } = default;
-        public string PhotoFile { get; set; }
     }
 }

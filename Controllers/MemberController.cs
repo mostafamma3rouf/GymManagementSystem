@@ -1,4 +1,5 @@
-﻿using GymManagementSystem.Services.Interfaces;
+﻿using GymManagementSystem.Services.Classes;
+using GymManagementSystem.Services.Interfaces;
 using GymManagementSystem.ViewModels.Member;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,9 +8,13 @@ namespace GymManagementSystem.Controllers
     public class MemberController : Controller
     {
         private readonly IMemberService memberService;
-        public MemberController(IMemberService memberService)
+        private readonly IAttachmentService attachmentService;
+
+        public MemberController(IMemberService memberService,
+                                IAttachmentService attachmentService)
         {
             this.memberService = memberService;
+            this.attachmentService = attachmentService;
         }
 
         #region Get All Members
@@ -119,6 +124,20 @@ namespace GymManagementSystem.Controllers
             }
 
             return RedirectToAction(nameof(Index));
+        }
+        #endregion
+
+        #region Get The File
+        [HttpGet]
+        public async Task<IActionResult> Picture(int id, CancellationToken ct = default)
+        {
+            var photo = await memberService.GetMemberPhotoAsync(id, ct);
+            if (string.IsNullOrEmpty(photo)) return NotFound();
+
+            var file = attachmentService.GetFile(photo, "MemberPhotos");
+            if (file is null) return NotFound();
+
+            return File(file.Value.stream, file.Value.ContentType);
         }
         #endregion
     }
