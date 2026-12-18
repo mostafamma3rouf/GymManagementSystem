@@ -31,7 +31,7 @@ namespace GymManagementSystem.ViewModels.Member
         [Required(ErrorMessage = "Date of birth is required")]
         [DataType(DataType.Date)]
         [Display(Name = "Date of Birth")]
-        public DateTime DateOfBirth { get; set; }
+        public DateOnly DateOfBirth { get; set; }
 
         [Required(ErrorMessage = "Building number is required")]
         [Range(1, 9000, ErrorMessage = "Building number must be between 1 and 9000")]

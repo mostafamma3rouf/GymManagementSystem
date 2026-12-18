@@ -44,7 +44,7 @@ namespace GymManagementSystem.Repositories.Classes
         {
             return await dbContext.Set<TEntity>().FindAsync(id, ct);
         }
-        public async Task<TEntity?> GetFirstOrDefault(System.Linq.Expressions.Expression<Func<TEntity, bool>> expression, CancellationToken ct = default)
+        public async Task<TEntity?> GetFirstOrDefault(Expression<Func<TEntity, bool>> expression, CancellationToken ct = default)
         {
             return await dbContext.Set<TEntity>().FirstOrDefaultAsync(expression, ct);
         }
